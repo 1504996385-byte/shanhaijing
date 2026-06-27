@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0a07">
+<title>山海经·望安</title>
+<style>
+:root{--bg:#0d0a07;--card:#16120d;--gold:#c9a96e;--goldL:#dcc89a;--red:#c43a31;--text:#d4c5b2;--muted:#7a7060;--warn:#2a1a16}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:120px;background-image:radial-gradient(ellipse at 50% 0%,rgba(201,169,110,0.04),transparent 60%)}
+.header{position:sticky;top:0;z-index:10;background:rgba(13,10,7,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,169,110,0.15);padding:18px 20px;text-align:center}
+.header h1{font-family:'KaiTi','STKaiti','Songti SC',serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:0.12em}
+.header .sub{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:0.1em}
+.tabs{display:flex;gap:0;padding:0 16px;margin:16px 0 0}
+.tabs button{flex:1;padding:12px 0;border:none;background:none;color:var(--muted);font-size:14px;border-bottom:2px solid transparent;transition:all 0.2s;cursor:pointer}
+.tabs button.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tabs button:hover{color:var(--goldL)}
+.list{padding:0 16px;display:none}
+.list.show{display:block}
+.chap-btn{display:block;width:100%;text-align:left;padding:16px;margin-bottom:4px;border:none;border-radius:8px;background:var(--card);color:var(--text);font-size:15px;cursor:pointer;transition:all 0.2s;border-left:3px solid transparent}
+.chap-btn:hover{background:#1d1812;border-left-color:var(--gold)}
+.chap-btn.active{background:#1f1512;border-left-color:var(--red)}
+.chap-btn .num{font-family:'KaiTi',serif;font-size:18px;color:var(--gold);margin-right:8px}
+.chap-btn .info{font-size:12px;color:var(--muted);margin-top:3px}
+.chap-btn .badge{display:inline-block;font-size:11px;background:var(--warn);color:var(--red);padding:1px 8px;border-radius:10px;margin-left:8px}
+.reader{margin:16px;background:var(--card);border-radius:10px;padding:24px 20px;min-height:300px;line-height:2;font-size:16px;letter-spacing:0.03em}
+.reader .ch-title{font-family:'KaiTi','STKaiti',serif;font-size:22px;font-weight:700;color:var(--gold);text-align:center;margin-bottom:20px;letter-spacing:0.15em;position:relative}
+.reader .ch-title::after{content:'';display:block;width:40px;height:2px;background:var(--red);margin:12px auto 0;opacity:0.5}
+.reader h1.chapter-title{font-family:'KaiTi','STKaiti',serif;font-size:22px;font-weight:700;color:var(--gold);text-align:center;margin-bottom:20px;letter-spacing:0.15em}
+.reader p{text-indent:2em;margin-bottom:0.8em}
+.reader hr{display:none}
+.reader hr.scene-break{border:none;text-align:center;margin:20px 0;opacity:0.3;display:block}
+.reader hr.scene-break::after{content:'◆ ◆ ◆';font-size:12px;color:var(--muted);letter-spacing:0.3em}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .icon{font-size:48px;margin-bottom:16px}
+.player{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(22,18,13,0.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(201,169,110,0.15);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.player.hidden{display:none}
+.player .info{flex:1;min-width:0}
+.player .info .title{font-size:14px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .info .time{font-size:11px;color:var(--muted)}
+.player .btns{display:flex;gap:8px}
+.player button{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(201,169,110,0.3);background:none;color:var(--gold);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.player button:hover{border-color:var(--gold);background:rgba(201,169,110,0.1)}
+.player button:active{transform:scale(0.95)}
+.player button.stop{border-color:var(--red);color:var(--red)}
+.loading{text-align:center;padding:40px 20px;color:var(--muted)}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;background:rgba(0,0,0,0.85);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>山海经·望安</h1>
+  <div class="sub">轻声翻阅，不负昼夜</div>
+</div>
+<div class="tabs">
+  <button class="active" onclick="showTab('chapters')">📑 目录</button>
+  <button onclick="showTab('outline')">🗺️ 大纲</button>
+  <button onclick="showTab('audio')">🎧 朗读</button>
+</div>
+
+<div class="list show" id="tab-chapters"><div class="loading">加载中…</div></div>
+<div class="list" id="tab-outline"><div class="loading">加载中…</div></div>
+<div class="list" id="tab-audio"><div class="loading">加载中…</div></div>
+
+<div class="reader" id="reader">
+  <div class="empty">
+    <div class="icon">📖</div>
+    <div>点击章节开始阅读</div>
+  </div>
+</div>
+
+<div class="player hidden" id="player">
+  <div class="info">
+    <div class="title" id="plTitle">—</div>
+    <div class="time"><span id="plCur">0:00</span><input type="range" id="plBar" min="0" max="100" value="0" oninput="seekTo(this.value)" style="width:100%;margin:4px 0;-webkit-appearance:none;height:3px;background:rgba(201,169,110,0.2);border-radius:2px;outline:none"><style>#plBar::-webkit-slider-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);cursor:pointer}</style><span id="plDur">0:00</span></div>
+  </div>
+  <div class="btns">
+    <button onclick="seekBack()" title="后退10秒">⏪</button>
+    <button id="plPlay" onclick="toggleAudio()">▶️</button>
+    <button id="plStop" class="stop" onclick="stopAudio()">⏹</button>
+    <button onclick="seekFwd()" title="前进10秒">⏩</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+var chapters=[],outline=null,audio=null,curChap=null,curAudioPath=null;
+
+// ===== TABS =====
+function showTab(tab){
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    var t=b.textContent.trim();
+    b.classList.toggle('active',
+      (tab==='chapters' && t.includes('目录')) ||
+      (tab==='outline' && t.includes('大纲')) ||
+      (tab==='audio' && t.includes('朗读'))
+    );
+  });
+  document.getElementById('tab-chapters').classList.toggle('show',tab==='chapters');
+  document.getElementById('tab-outline').classList.toggle('show',tab==='outline');
+  document.getElementById('tab-audio').classList.toggle('show',tab==='audio');
+  if(tab==='outline' && outline){renderOutline()}
+  if(tab==='audio'){renderAudioList()}
+}
+
+// ===== LOAD (static JSON files) =====
+function loadChapters(){
+  fetch('chapters.json').then(function(r){return r.json()}).then(function(d){
+    chapters=d;renderChapters();
+  }).catch(function(){document.getElementById('tab-chapters').innerHTML='<div class="empty">加载失败，请刷新</div>'});
+}
+function loadOutline(){
+  fetch('outline.json').then(function(r){return r.json()}).then(function(d){
+    outline=d;renderOutline();
+  }).catch(function(){document.getElementById('tab-outline').innerHTML='<div class="empty">加载失败，请刷新</div>'});
+}
+function loadChapterContent(id){
+  var ch=chapters.find(function(c){return c.id===id});
+  if(!ch){document.getElementById('reader').innerHTML='<div class="empty">章节未找到</div>';return}
+  curChap={id:ch.id,title:ch.title,html:ch.html};
+  curAudioPath=ch.audio||null;
+  renderContent(curChap);
+}
+
+// ===== RENDER =====
+function renderChapters(){
+  var h='';
+  for(var i=0;i<chapters.length;i++){
+    var c=chapters[i];
+    h+='<button class="chap-btn" onclick="loadChapterContent('+c.id+')">'+
+      '<span class="num">第'+c.id+'章</span>'+
+      c.title.replace(/^第.+?章[：:]\s*/,'')+
+      '<div class="info">约'+c.word_count+'字'+(c.audio?' <span class="badge">🎧</span>':'')+'</div>'+
+    '</button>';
+  }
+  document.getElementById('tab-chapters').innerHTML=h;
+}
+function renderContent(d){
+  var h='<div class="ch-title">'+d.title+'</div>';
+  h+=d.html||'<p>加载中...</p>';
+  h+='<div style="text-align:center;font-size:14px;color:var(--muted);margin-top:24px">（本章完）</div>';
+  document.getElementById('reader').innerHTML=h;
+  document.getElementById('reader').scrollIntoView({behavior:'smooth'});
+  // Highlight active chapter
+  document.querySelectorAll('.chap-btn').forEach(function(b){b.classList.remove('active')});
+  var btns=document.querySelectorAll('.chap-btn');
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].textContent.indexOf('第'+d.id+'章')>=0){btns[i].classList.add('active');break}
+  }
+  // Show/hide player
+  if(curAudioPath){showPlayer(d.title);}else{hidePlayer();}
+}
+function renderOutline(){
+  if(!outline||!outline.arcs){document.getElementById('tab-outline').innerHTML='<div class="empty">暂无大纲</div>';return}
+  var h='';
+  for(var a=0;a<outline.arcs.length;a++){
+    var arc=outline.arcs[a];
+    h+='<div style="background:var(--card);border-radius:10px;padding:16px;margin-bottom:12px;border-left:3px solid var(--gold)">';
+    h+='<div style="font-family:KaiTi,serif;font-size:18px;color:var(--gold)">'+arc.name+'</div>';
+    h+='<div style="font-size:12px;color:var(--muted);margin:6px 0">第'+arc.chapters+'章</div>';
+    h+='<div style="font-size:13px;color:var(--text);line-height:1.8">'+arc.summary+'</div>';
+    if(arc.chapters_detail){
+      h+='<div style="margin-top:10px">';
+      for(var i=0;i<arc.chapters_detail.length;i++){
+        var ch=arc.chapters_detail[i],wr=chapters.find(function(c){return c.id===ch.num});
+        h+='<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,0.03);font-size:13px">';
+        h+='<span style="color:var(--gold)">第'+ch.num+'章</span> ';
+        h+='<span>'+ch.title+'</span>';
+        h+=(wr?' <span style="font-size:10px;color:var(--red)">已写</span>':' <span style="font-size:10px;color:var(--muted)">待写</span>');
+        if(wr)h+=' <a href="#" onclick="event.preventDefault();loadChapterContent('+ch.num+');showTab(\'chapters\')" style="color:var(--goldL);font-size:11px;margin-left:6px">[读]</a>';
+        h+='<div style="font-size:12px;color:var(--muted)">'+ch.summary+'</div></div>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+  document.getElementById('tab-outline').innerHTML=h;
+}
+function renderAudioList(){
+  if(chapters.length===0){loadChapters();loadOutline();return}
+  var audios=chapters.filter(function(c){return c.audio});
+  if(audios.length===0){document.getElementById('tab-audio').innerHTML='<div class="empty"><div class="icon">🎧</div><div>还没有朗读音频</div></div>';return}
+  var h='';
+  for(var i=0;i<audios.length;i++){
+    var c=audios[i];
+    h+='<button class="chap-btn" onclick="playAudio(\''+c.audio+'\',\''+c.title.replace(/'/g,"\\'")+'\')">'+
+      '🎧 <span class="num">第'+c.id+'章</span> '+c.title.replace(/^第.+?章[：:]\s*/,'')+
+      '<div class="info">约'+c.word_count+'字 · 点击播放</div></button>';
+  }
+  document.getElementById('tab-audio').innerHTML=h;
+}
+
+// ===== AUDIO =====
+function showPlayer(title){document.getElementById('player').classList.remove('hidden');document.getElementById('plTitle').textContent=title;updatePlayBtn()}
+function hidePlayer(){stopAudio();document.getElementById('player').classList.add('hidden')}
+function updatePlayBtn(){document.getElementById('plPlay').textContent=(audio&&!audio.paused)?'⏸':'▶️'}
+function playAudio(path,title){
+  if(path&&path!==curAudioPath){curAudioPath=path;if(audio){audio.pause();audio=null}}
+  if(title)showPlayer(title);
+  if(!audio){audio=new Audio(curAudioPath);
+    audio.addEventListener('loadedmetadata',function(){document.getElementById('plDur').textContent=fmt(audio.duration)});
+    audio.addEventListener('timeupdate',function(){updateTimeDisplay()});
+    audio.addEventListener('ended',function(){updatePlayBtn()});
+    audio.play();}
+  else if(audio.paused){audio.play();}
+  else{audio.pause();}
+  updatePlayBtn();
+}
+function toggleAudio(){playAudio(null,null)}
+function stopAudio(){if(audio){audio.pause();audio.currentTime=0}updatePlayBtn()}
+function seekBack(){if(audio)audio.currentTime=Math.max(0,audio.currentTime-10)}
+function seekFwd(){if(audio)audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10)}
+function fmt(s){var m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec}
+function seekTo(v){if(audio&&audio.duration){audio.currentTime=(v/100)*audio.duration;updateTimeDisplay()}}
+function updateTimeDisplay(){if(!audio||!audio.duration)return;var pct=audio.currentTime/audio.duration*100;document.getElementById('plBar').value=pct;document.getElementById('plCur').textContent=fmt(audio.currentTime)}
+
+// ===== TOAST =====
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1500)}
+
+// ===== START =====
+loadChapters();
+loadOutline();
+
+// Keyboard shortcuts
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key===' '){e.preventDefault();toggleAudio()}
+  if(e.key==='ArrowLeft'){seekBack();toast('后退10秒')}
+  if(e.key==='ArrowRight'){seekFwd();toast('前进10秒')}
+});
+</script>
+</body>
+</html>
